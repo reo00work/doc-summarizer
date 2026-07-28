@@ -84,10 +84,24 @@ def render_index_html() -> bytes:
   .meta { font-size: 12px; color: #666; margin-bottom: 10px; }
   .summary { white-space: pre-wrap; line-height: 1.7; margin-bottom: 12px; }
   ul.points { margin: 0; padding-left: 20px; }
+  .demo-intro { background: #eef4ff; border: 1px solid #cfe0ff; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; line-height: 1.7; color: #333; }
+  .demo-intro dt { font-weight: bold; margin-top: 8px; }
+  .demo-intro dt:first-child { margin-top: 0; }
+  .demo-intro dd { margin: 0 0 2px 0; }
 </style>
 </head>
 <body>
 <h1>doc-summarizer デモ — 長文を貼り付けて要約</h1>
+<div class="demo-intro">
+  <dl>
+    <dt>想定シーン</dt>
+    <dd>会議議事録や技術記事・調査レポートなど、長い文書を都度読み込む時間がない担当者が、要点だけ先に把握したい場面を想定しています。</dd>
+    <dt>読み込んでいるデータ</dt>
+    <dd>このページはテキストエリアに貼り付けた文章を要約します。リポジトリには試せる例として、AI要約技術を解説した記事（sample/article_01.txt・約6,800字）と、新規事業開発会議の議事録（sample/meeting_minutes_01.txt・約5,500字）を同梱しています。下の入力欄にその内容をコピー＆ペーストして「要約する」を押すと、実際の要約結果を確認できます。</dd>
+    <dt>見てほしいポイント</dt>
+    <dd>長文はコンテキスト上限を超えないようチャンクに分割し、各チャンクを要約してから統合する map-reduce 方式で処理します。ANTHROPIC_API_KEY未設定時はTF-IDFベースの抽出要約（外部API不要・ゼロ依存）で動作し、設定時はClaude Haikuによる生成要約に自動で切り替わります。</dd>
+  </dl>
+</div>
 <p class="lead">議事録・技術記事・報告書などのテキストを貼り付けて「要約する」を押してください。ANTHROPIC_API_KEY未設定時はローカルのTF-IDF抽出要約、設定時はClaude APIによる生成要約に自動で切り替わります。</p>
 <textarea id="text" placeholder="ここに要約したいテキストを貼り付けてください"></textarea>
 <br>
