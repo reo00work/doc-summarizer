@@ -1,5 +1,7 @@
 # doc-summarizer — 長文・複数文書の要約デモ
 
+**公開デモ: https://doc-summarizer-jade.vercel.app**
+
 「議事録・技術記事・報告書を自動で要約したい」のポートフォリオ実証。  
 **APIキー不要でそのまま動く**。キーがあれば Claude API（Haiku）に自動切り替え。
 
