@@ -16,10 +16,23 @@ from collections import Counter
 # チャンク分割
 # ---------------------------------------------------------------------------
 
+_SENTENCE_END_RE = re.compile(r'(?<=[。！？\.\!\?])\s*')
+_PUNCT_ONLY_RE = re.compile(r'^[。！？\.\!\?、,\s]*$')
+
+
+def split_sentences(text: str) -> list[str]:
+    """文単位で分割する。実際の文書の中に句読点だけの断片（例: 単独の「。」）が
+    混ざっていると要約結果に空の箇条書き項目として出てしまうため、他に実質的な
+    文がある場合はここで除外する。入力全体が句読点のみの退化ケースでは、
+    呼び出し側が空リストで壊れないよう、除外せずそのまま返す。"""
+    raw = [s.strip() for s in _SENTENCE_END_RE.split(text.strip()) if s.strip()]
+    filtered = [s for s in raw if not _PUNCT_ONLY_RE.match(s)]
+    return filtered if filtered else raw
+
+
 def split_into_chunks(text: str, max_chars: int = 800, overlap_sents: int = 1) -> list[str]:
     """文単位でチャンク分割。直前N文をオーバーラップして文脈をつなぐ。"""
-    sentences = re.split(r'(?<=[。！？\.\!\?])\s*', text.strip())
-    sentences = [s for s in sentences if s.strip()]
+    sentences = split_sentences(text)
 
     chunks = []
     current: list[str] = []
@@ -81,7 +94,7 @@ def _tfidf_scores(sentences: list[str]) -> list[float]:
 
 def extractive_summarize(text: str, n_sentences: int = 3) -> str:
     """TF-IDFで上位N文を選んで抽出要約。"""
-    sents = [s.strip() for s in re.split(r"(?<=[。！？\.\!\?])\s*", text) if s.strip()]
+    sents = split_sentences(text)
     if len(sents) <= n_sentences:
         return text
 
@@ -93,7 +106,7 @@ def extractive_summarize(text: str, n_sentences: int = 3) -> str:
 
 def extract_key_points(text: str, n: int = 5) -> list[str]:
     """重要文トップNを箇条書きポイントとして返す。"""
-    sents = [s.strip() for s in re.split(r"(?<=[。！？\.\!\?])\s*", text) if s.strip()]
+    sents = split_sentences(text)
     if not sents:
         return []
     scores = _tfidf_scores(sents)
